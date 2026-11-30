@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>บทเรียน Scratch (เรื่องที่ 1-6)</title>
 <link rel="stylesheet" href="scratch.css">
+<script src="gate.js"></script>
 <p><a href="index.html" style="color:#F59E0B">← กลับหน้าแรก</a></p>  
 </head>
 <body>
@@ -31,7 +32,7 @@
         <input id="name" type="text" placeholder="ชื่อ-นามสกุล" style="width:100%;padding:10px;box-sizing:border-box;">
         <br><br>
         <label>เลขที่</label>
-        <input id="number" type="number" placeholder="เลขที่" style="width:100%;padding:10px;box-sizing:border-box;">
+        <input id="number" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="เลขที่" style="width:100%;padding:10px;box-sizing:border-box;">
     </div>
     
     <!-- ================= เนื้อหาบทเรียน ================= -->
@@ -1068,11 +1069,12 @@ function finish(n) {
 
     let nextBtn = (n < 6) 
         ? '<br><br><button type="button" style="background:#16a34a;" onclick="switchUnit(' + (n + 1) + ')">ไปบทเรียนหน่วยที่ ' + (n + 1) + '</button>' 
-        : '<br><br><p>เรียนครบทั้ง 6 เรื่องแล้ว ขอบคุณที่ตั้งใจเรียนครับ/ค่ะ</p>';
+        : '<br><br><p>เรียนครบทั้ง 6 เรื่องแล้ว ขอบคุณที่ตั้งใจเรียนครับ/ค่ะ</p>' +
+          '<button type="button" style="background:#16a34a;" onclick="location.href=\'test.html?type=post\'">ไปทำแบบทดสอบหลังเรียน</button>';
 
     let finishElem = document.getElementById("u" + n + "finish");
     if(finishElem) {
-        finishElem.innerHTML = "บันทึกข้อมูลเรียบร้อย ขอบคุณ " + name + nextBtn;
+        finishElem.innerHTML = "บันทึกข้อมูลเรียบร้อย ขอบคุณ " + name.replace(/</g, "&lt;") + nextBtn;
     }
 }
 </script>
@@ -1107,6 +1109,11 @@ document.addEventListener('DOMContentLoaded', function () {
     group.forEach(function (r) { r.disabled = true; var l = r.closest('label'); if (l) l.classList.add('locked'); });
     var lab = t.closest('label');
     if (lab) lab.classList.add(t.value === '1' ? 'is-correct' : 'is-wrong');
+    if (t.value !== '1') {                 // ตอบผิด -> เฉลยข้อที่ถูกให้ด้วย
+      group.forEach(function (r) {
+        if (r.value === '1') { var c = r.closest('label'); if (c) c.classList.add('is-correct'); }
+      });
+    }
   }
 document.addEventListener('change', function (e) {
     var t = e.target;
