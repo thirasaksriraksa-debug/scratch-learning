@@ -1,3 +1,13 @@
+/* รีเซ็ตข้อมูลในเครื่อง: เปิดหน้าเว็บแล้วต่อท้าย URL ด้วย ?reset=1 (เช่น index.html?reset=1) */
+(function () {
+  try {
+    if (new URLSearchParams(location.search).get('reset') === '1') {
+      ['scratchOverallPre', 'scratchPreScores', 'scratchStudent'].forEach(function (k) { localStorage.removeItem(k); });
+      location.replace(location.pathname);
+    }
+  } catch (e) {}
+})();
+
 (function () {
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   window.postTestStatus = function () {
