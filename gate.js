@@ -51,10 +51,18 @@
       });
       numEl.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
     }
-    // ล้างช่องทุกครั้งที่เปิดหน้า (รวมกรณีกดย้อนกลับ)
-    window.addEventListener('pageshow', function () {
-      if (nameEl) nameEl.value = '';
-      if (numEl) numEl.value = '';
-    });
+    // ดึงชื่อ/เลขที่จากแบบทดสอบก่อนเรียนมาใส่ทุกหน้า (หน้าแบบทดสอบก่อนเรียนเองจะว่างไว้ให้กรอก)
+    function fill() {
+      var isPreTest = /test(\.html)?$/.test(location.pathname) &&
+                      new URLSearchParams(location.search).get('type') !== 'post';
+      var pre = null;
+      if (!isPreTest) {
+        try { pre = JSON.parse(localStorage.getItem('scratchOverallPre') || 'null'); } catch (e) {}
+      }
+      if (nameEl) nameEl.value = (pre && pre.name) ? pre.name : '';
+      if (numEl) numEl.value = (pre && pre.number) ? String(pre.number).replace(/[^0-9]/g, '').slice(0, 3) : '';
+    }
+    fill();
+    window.addEventListener('pageshow', fill);   // รวมกรณีกดย้อนกลับ
   });
 })();
