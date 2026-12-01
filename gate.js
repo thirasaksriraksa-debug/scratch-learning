@@ -27,13 +27,8 @@
   ready(function () {
     var nameEl = document.getElementById('name'), numEl = document.getElementById('number');
     if (!nameEl && !numEl) return;
-    var s = load();
-    if (!s.name && !s.number) {           // ยังไม่เคยกรอก: ลองดึงจากแบบทดสอบก่อนเรียน
-      try {
-        var pre = JSON.parse(localStorage.getItem('scratchOverallPre') || 'null');
-        if (pre) s = { name: pre.name || '', number: pre.number || '' };
-      } catch (e) {}
-    }
+    try { localStorage.removeItem(KEY); } catch (e) {}   // ล้างชื่อเก่าที่เคยจำไว้
+    if (nameEl) nameEl.setAttribute('autocomplete', 'off');
     if (numEl) {                           // เลขที่: พิมพ์ได้เฉพาะตัวเลข ไม่มีลูกศรเพิ่ม/ลด
       numEl.type = 'text';
       numEl.setAttribute('inputmode', 'numeric');
@@ -46,13 +41,10 @@
       });
       numEl.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
     }
-    if (nameEl && s.name) nameEl.value = s.name;
-    if (numEl && s.number) numEl.value = String(s.number).replace(/[^0-9]/g, '').slice(0, 3);
-    function store() {
-      save({ name: nameEl ? nameEl.value.trim() : '', number: numEl ? numEl.value.trim() : '' });
-    }
-    if (nameEl) nameEl.addEventListener('input', store);
-    if (numEl) numEl.addEventListener('input', store);
-    store();
+    // ล้างช่องทุกครั้งที่เปิดหน้า (รวมกรณีกดย้อนกลับ)
+    window.addEventListener('pageshow', function () {
+      if (nameEl) nameEl.value = '';
+      if (numEl) numEl.value = '';
+    });
   });
 })();
